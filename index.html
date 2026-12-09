@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>agentopt-audit | Auditing Benchmark Evaluations in Microsoft Research's AgentOpt Papers (微软亚研院 AgentOpt 系列榜单刷票与实验配置核查)</title>
+  <meta name="description" content="agentopt-audit: Public audit of leaderboard vote removals (288 purged Hugging Face upvotes) and benchmark configurations across MSRA's AgentOpt series (SkillOpt, Freehand, Resource2Skill, EnvOpt, EvalOpt) and companion papers (RE-TRAC, DocAtlas, ReDeck). 微软亚洲研究院 AgentOpt 系列与 SkillOpt 榜单刷票及实验配置公开核查记录。">
+  <meta name="keywords" content="agentopt-audit, AgentOpt, SkillOpt, Freehand, EvalOpt, EnvOpt, Resource2Skill, DocAtlas, RE-TRAC, ReDeck, MSRA, Hugging Face Daily Papers, NeurIPS 2026, benchmark audit">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://error-193.github.io/agentopt-audit/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="agentopt-audit">
+  <meta property="og:title" content="Auditing Benchmark Evaluations in Microsoft Research's AgentOpt Papers">
+  <meta property="og:description" content="Primary-source audit of 288 purged Hugging Face upvotes, asymmetric benchmark constraints, and rebuttal score revisions across MSRA's AgentOpt series (SkillOpt, Freehand, EvalOpt, EnvOpt, Resource2Skill) and companion releases.">
+  <meta property="og:url" content="https://error-193.github.io/agentopt-audit/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Auditing Benchmark Evaluations in Microsoft Research's AgentOpt Papers">
+  <meta name="twitter:description" content="Primary-source audit of 288 removed Hugging Face votes, stripped Excel formula evaluation, reverted ProTeGi report, and synthetic curve scripts.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "name": "agentopt-audit: Auditing Benchmark Evaluations in Microsoft Research's AgentOpt Papers",
+    "alternateName": ["agentopt-audit", "微软亚洲研究院 AgentOpt 系列及同组论文的榜单刷票与实验配置核查"],
+    "headline": "Auditing Benchmark Evaluations and Leaderboard Votes in Microsoft Research's AgentOpt Series",
+    "datePublished": "2026-12-09",
+    "dateModified": "2026-12-09",
+    "inLanguage": ["zh-CN", "en"],
+    "url": "https://error-193.github.io/agentopt-audit/",
+    "sameAs": ["https://github.com/ERROR-193/agentopt-audit"],
+    "keywords": ["agentopt-audit", "AgentOpt", "SkillOpt", "Freehand", "EvalOpt", "EnvOpt", "Resource2Skill", "DocAtlas", "RE-TRAC", "ReDeck", "benchmark audit"]
+  }
+  </script>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var h = (window.location.hash || '').replace('#', '');
+      var saved = null;
+      try { saved = window.localStorage.getItem('report_lang'); } catch (e) {}
+      var defLang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+      var lang = (h === 'en' || h === 'zh') ? h : (saved === 'en' || saved === 'zh' ? saved : defLang);
+      d.setAttribute('data-lang', lang);
+      d.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fcfcfa;
+      --fg: #1f1f1e;
+      --muted: #666460;
+      --rule: #e2e0dc;
+      --surface: #f4f3f0;
+      --code-fg: #262523;
+      --link: #1d4f7a;
+      --accent: #8c2d19;
+      --hl-bg: #fbe9c8;
+      --diff-add-bg: #eaf5ec;
+      --diff-add-fg: #1b5e20;
+      --diff-del-bg: #fbeae9;
+      --diff-del-fg: #9e1c1c;
+
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151514;
+        --fg: #e4e1da;
+        --muted: #9c978e;
+        --rule: #2e2d2a;
+        --surface: #1e1d1b;
+        --code-fg: #d6d2ca;
+        --link: #7cb3e0;
+        --accent: #e08b76;
+        --hl-bg: #463718;
+        --diff-add-bg: #193020;
+        --diff-add-fg: #a5d6a7;
+        --diff-del-bg: #381d1b;
+        --diff-del-fg: #ef9a9a;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.66;
+      padding: 0 22px;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-lang="zh"] body {
+      line-height: 1.82;
+    }
+
+    html[data-lang="zh"] [lang="en"],
+    html[data-lang="en"] [lang="zh"] {
+      display: none !important;
+    }
+
+    .topbar {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 0 13px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .lang-switch button {
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px 4px;
+    }
+
+    .lang-switch button:hover {
+      color: var(--fg);
+    }
+
+    .lang-switch button[aria-pressed="true"] {
+      color: var(--fg);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 34px 0 88px;
+    }
+
+    h1 {
+      font-size: clamp(23px, 3.6vw, 28px);
+      line-height: 1.35;
+      font-weight: 600;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .meta {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 24px;
+    }
+
+    h2 {
+      font-size: 19px;
+      line-height: 1.42;
+      font-weight: 600;
+      margin: 40px 0 12px;
+      scroll-margin-top: 20px;
+    }
+
+    p {
+      margin: 0 0 13px;
+    }
+
+    ul.clean-list {
+      margin: 0 0 15px;
+      padding-left: 20px;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 8px;
+    }
+
+    ul.clean-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-color: rgba(29, 79, 122, 0.42);
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+
+    .table-wrap {
+      margin: 22px 0 30px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.52;
+      font-variant-numeric: tabular-nums;
+      border-top: 1.6px solid var(--fg);
+      border-bottom: 1.6px solid var(--fg);
+    }
+
+    table.booktabs thead th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--fg);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--fg);
+      white-space: nowrap;
+    }
+
+    table.booktabs tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    table.booktabs tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.booktabs .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    details.evidence {
+      margin: 10px 0 18px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--sans);
+    }
+
+    details.evidence summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    details.evidence summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.evidence summary::before {
+      content: "▸";
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.14s ease;
+    }
+
+    details.evidence[open] summary {
+      color: var(--fg);
+      border-bottom: 1px dashed var(--rule);
+    }
+
+    details.evidence[open] summary::before {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    details.evidence summary:hover {
+      color: var(--fg);
+    }
+
+    .evidence-body {
+      padding: 12px 0 14px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--fg);
+    }
+
+    .evidence-body p {
+      margin: 0 0 9px;
+      color: var(--muted);
+    }
+
+    .evidence-body ul {
+      margin: 0 0 10px;
+      padding-left: 18px;
+    }
+
+    .evidence-body li {
+      margin-bottom: 5px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.87em;
+    }
+
+    :not(pre) > code {
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    pre {
+      margin: 9px 0 11px;
+      padding: 11px 13px;
+      background: var(--surface);
+      color: var(--code-fg);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      overflow-x: auto;
+      line-height: 1.54;
+      tab-size: 4;
+    }
+
+    pre code {
+      font-size: 12.2px;
+      background: none;
+      padding: 0;
+      white-space: pre;
+    }
+
+    pre .hl {
+      background: var(--hl-bg);
+      color: var(--fg);
+      display: inline-block;
+      min-width: 100%;
+    }
+
+    pre .del {
+      background: var(--diff-del-bg);
+      color: var(--diff-del-fg);
+      display: inline-block;
+      min-width: 100%;
+    }
+
+    pre .add {
+      background: var(--diff-add-bg);
+      color: var(--diff-add-fg);
+      display: inline-block;
+      min-width: 100%;
+    }
+
+    .closing-note {
+      margin-top: 42px;
+      padding-top: 22px;
+      border-top: 1.4px solid var(--fg);
+    }
+
+    .closing-note h2 {
+      margin-top: 0;
+    }
+
+    .appendix-divider {
+      margin-top: 26px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 15px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        font-size: 15.8px;
+        padding: 0 16px;
+      }
+      main {
+        padding: 24px 0 64px;
+      }
+    }
+
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; color: #000; font-size: 10.5pt; }
+      main { max-width: 100%; padding: 0; }
+      pre code { white-space: pre-wrap; word-break: break-all; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <span>
+      <span lang="zh">agentopt-audit · 公开核查记录</span>
+      <span lang="en">agentopt-audit · Public Audit Report</span>
+    </span>
+    <nav class="lang-switch" aria-label="Language switch">
+      <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+    </nav>
+  </header>
+
+  <main>
+    <header>
+      <h1 lang="zh">微软亚洲研究院 AgentOpt 系列及同组论文的榜单刷票与实验配置核查</h1>
+      <h1 lang="en">Auditing Benchmark Evaluations and Leaderboard Votes in Microsoft Research’s AgentOpt Papers</h1>
+      <p class="meta" lang="zh">2026-12-09 · agentopt-audit · 基于公开代码仓库、提交记录、arXiv LaTeX 源码与网页存档整理</p>
+      <p class="meta" lang="en">December 9, 2026 · agentopt-audit · Compiled from public repositories, commit histories, arXiv LaTeX sources, and Wayback Machine archives</p>
+    </header>
+
+    <p lang="zh">2026 年，微软亚洲研究院（MSRA）同一团队推出了包含 6 个开源项目的 <a href="https://microsoft.github.io/SkillOpt/agentopt/" target="_blank" rel="noopener noreferrer">AgentOpt 系列</a>（代表作 <a href="https://github.com/microsoft/SkillOpt" target="_blank" rel="noopener noreferrer">SkillOpt</a> 获 NeurIPS 2026 Spotlight、GitHub 近 2 万 Star），并在同年密集发布了多篇智能体论文。</p>
+    <p lang="zh">交叉核对这批工作的公开代码、LaTeX 源码和历史网页存档可以发现：多篇主推工作的榜单热度与实验涨幅，来自卡点批量刷票、人为删改对手的默认测试环境、6 分钟撤回败北报告后压低对手得分，以及在源码中注释掉更高的基线结果。</p>
+
+    <p lang="en">In 2026, a research group at Microsoft Research Asia (MSRA) launched the six-project <a href="https://microsoft.github.io/SkillOpt/agentopt/" target="_blank" rel="noopener noreferrer">AgentOpt series</a>—led by <a href="https://github.com/microsoft/SkillOpt" target="_blank" rel="noopener noreferrer">SkillOpt</a> (~20k GitHub stars, NeurIPS 2026 Spotlight)—alongside a stream of companion agent papers.</p>
+    <p lang="en">Cross-checking their public repositories, arXiv LaTeX sources, and archived leaderboards shows that visibility and headline gains across multiple releases rely on cutoff-minute vote manipulation, altering competitors’ default evaluation environments, reverting a split-outcome report before lowering rival scores, and commenting out stronger baseline runs in TeX sources.</p>
+
+    <div class="table-wrap">
+      <table class="booktabs">
+        <thead>
+          <tr>
+            <th><span lang="zh">节</span><span lang="en">Sec.</span></th>
+            <th><span lang="zh">涉及工作</span><span lang="en">Project</span></th>
+            <th><span lang="zh">核心操作</span><span lang="en">What Was Done</span></th>
+            <th><span lang="zh">前后数据对比</span><span lang="en">Before vs. After</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="#sec-1">§1</a></td>
+            <td><strong><span lang="zh">Hugging Face 榜单</span><span lang="en">Hugging Face Feed</span></strong><br><span style="color:var(--muted)">Daily Papers</span></td>
+            <td>
+              <span lang="zh">8/10 篇卡在截稿前最后 <code>10–118</code> 秒压哨交卷，放榜即涌入字母 A 顺序空壳号（如 <a href="https://huggingface.co/cwezenberg7" target="_blank" rel="noopener noreferrer">Abaelardus Bajramovic</a>、<a href="https://huggingface.co/CHRWHITE" target="_blank" rel="noopener noreferrer">Ananta Ascuitto</a>）集中刷票</span>
+              <span lang="en">8/10 preprints submitted in the final <code>10–118s</code> before daily freeze, boosted by sequential letter-A shell profiles (<a href="https://huggingface.co/cwezenberg7" target="_blank" rel="noopener noreferrer">Abaelardus Bajramovic</a>, <a href="https://huggingface.co/CHRWHITE" target="_blank" rel="noopener noreferrer">Ananta Ascuitto</a>)</span>
+            </td>
+            <td>
+              <span lang="zh">6 篇主推论文被清退 <code>288</code> 票（<code>Freehand</code> 从 <a href="https://web.archive.org/web/20261204233048/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">176 票</a>退至 <a href="https://web.archive.org/web/20261208072116/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">105 票</a>掉出<a href="https://huggingface.co/papers/date/2026-12-02" target="_blank" rel="noopener noreferrer">榜首</a>）；同组未刷榜论文仅 <code>1–22</code> 票</span>
+              <span lang="en"><code>288</code> votes purged across 6 promoted papers (<code>Freehand</code> fell <a href="https://web.archive.org/web/20261204233048/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">176</a> → <a href="https://web.archive.org/web/20261208072116/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">105</a>, losing <a href="https://huggingface.co/papers/date/2026-12-02" target="_blank" rel="noopener noreferrer">Dec 2 #1</a>); untimed team papers sit at <code>1–22</code> votes</span>
+            </td>
+          </tr>
+          <tr>
+            <td><a href="#sec-2">§2</a></td>
+            <td><strong>SkillOpt</strong><br><span style="color:var(--muted)">SpreadsheetBench</span></td>
+            <td>
+              <span lang="zh"><a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/evaluator.py#L121-L122" target="_blank" rel="noopener noreferrer">删掉 Excel 公式计算</a>且对基线隐去<a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/eval_prompt_custom.py#L55-L58" target="_blank" rel="noopener noreferrer">自测过的禁写公式提醒</a>；<a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/adapter.py#L72-L75" target="_blank" rel="noopener noreferrer">公开代码锁死 1 次交卷</a>，<a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/launch_harness_bestsetting_from_scratch.sh#L85-L90" target="_blank" rel="noopener noreferrer">内部脚本</a>开 30 轮重修</span>
+              <span lang="en"><a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/evaluator.py#L121-L122" target="_blank" rel="noopener noreferrer">Stripped Excel formula evaluation</a> while omitting a <a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/eval_prompt_custom.py#L55-L58" target="_blank" rel="noopener noreferrer">tested no-formula rule</a> from baselines; <a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/adapter.py#L72-L75" target="_blank" rel="noopener noreferrer">public code locked to 1 turn</a> vs. <a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/launch_harness_bestsetting_from_scratch.sh#L85-L90" target="_blank" rel="noopener noreferrer">30 turns internally</a></span>
+            </td>
+            <td>
+              <span lang="zh">自家 4 个分数一字未变，只把 <code>Claude Code</code>（<code>50.0% → 22.1%</code>）与 <code>Codex</code>（<code>41.4% → 27.5%</code>）重测砍半；<a href="https://microsoft.github.io/SkillOpt/" target="_blank" rel="noopener noreferrer">官网</a>至今并存 <code>+58.3</code> 与旧值 <code>+31.8</code></span>
+              <span lang="en">Own 4 scores unchanged while halving <code>Claude Code</code> (<code>50.0% → 22.1%</code>) &amp; <code>Codex</code> (<code>41.4% → 27.5%</code>); <a href="https://microsoft.github.io/SkillOpt/" target="_blank" rel="noopener noreferrer">website</a> still mixes <code>+58.3</code> and <code>+31.8</code></span>
+            </td>
+          </tr>
+          <tr>
+            <td><a href="#sec-3">§3</a></td>
+            <td><strong>SkillOpt</strong><br><span style="color:var(--muted)">NeurIPS Spotlight</span></td>
+            <td>
+              <span lang="zh">推送<a href="https://github.com/microsoft/SkillOpt/blob/98e767c8da4fb3f30dc8c495d596ed4caf67f357/REPORT.md" target="_blank" rel="noopener noreferrer">中文测试报告</a>（2023 老方法赢下 3/10 组），6 分 10 秒后回滚；3 天后交<a href="https://openreview.net/forum?id=bgUar0JP5t&amp;noteId=KjAOpqFpyc" target="_blank" rel="noopener noreferrer">答辩表</a>，全表仅有的 3 处下调全落在对手赢的 3 组</span>
+              <span lang="en">Pushed <a href="https://github.com/microsoft/SkillOpt/blob/98e767c8da4fb3f30dc8c495d596ed4caf67f357/REPORT.md" target="_blank" rel="noopener noreferrer">Chinese report</a> (2023 rival won 3/10 runs), reverted after 6m10s; 3 days later in <a href="https://openreview.net/forum?id=bgUar0JP5t&amp;noteId=KjAOpqFpyc" target="_blank" rel="noopener noreferrer">rebuttal</a>, all 3 drops hit the rival’s 3 wins</span>
+            </td>
+            <td>
+              <span lang="zh">对手数学分由 <code>72.8%</code> 缩水至 <code>56.8%</code>（未开源代码），变 <code>12/12</code> 全胜获 Spotlight</span>
+              <span lang="en">Rival math score fell <code>72.8% → 56.8%</code> (code unreleased), turning split runs into <code>12/12</code> sweep</span>
+            </td>
+          </tr>
+          <tr>
+            <td><a href="#sec-4">§4</a></td>
+            <td><strong>SkillOpt &amp; EvalOpt</strong><br><span style="color:var(--muted)">GEPA &amp; gbrain</span></td>
+            <td>
+              <span lang="zh"><code>SkillOpt</code> 编程智能体主表绕开老方法 <code>GEPA</code> 未测；半年后同团队新论文 <a href="https://arxiv.org/abs/2612.02431" target="_blank" rel="noopener noreferrer">EvalOpt</a> 在 19 个任务同台重测</span>
+              <span lang="en">Omitted <code>GEPA</code> from coding harnesses in <code>SkillOpt</code>, then tested vanilla <code>GEPA</code> vs. <code>SkillOpt</code> across 19 domains in <a href="https://arxiv.org/abs/2612.02431" target="_blank" rel="noopener noreferrer">EvalOpt</a></span>
+            </td>
+            <td>
+              <span lang="zh">老方法 <code>GEPA</code> 均分（<code>64.1</code> 对 <code>63.9</code>）与单挑（12 胜 7 负）反超；YC 总裁<a href="https://github.com/garrytan/gbrain/pull/8525" target="_blank" rel="noopener noreferrer">实测打平后弃用</a></span>
+              <span lang="en">Vanilla <code>GEPA</code> won overall (<code>64.1</code> vs. <code>63.9</code>) and 12–7 head-to-head; loop <a href="https://github.com/garrytan/gbrain/pull/8525" target="_blank" rel="noopener noreferrer">deprecated in gbrain</a></span>
+            </td>
+          </tr>
+          <tr>
+            <td><a href="#sec-5">§5</a></td>
+            <td><strong>RE-TRAC &amp; Freehand</strong><br><span style="color:var(--muted)">ICML 2026 / Agent</span></td>
+            <td>
+              <span lang="zh"><a href="https://arxiv.org/abs/2602.02486" target="_blank" rel="noopener noreferrer">RE-TRAC</a> 主表不标轮数拿阿里 1 轮比自家 8 轮，源码注释藏掉阿里 8 轮高分；<a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener noreferrer">Freehand</a> 仅给外部 CLI 对手强挂 20+ 截图工具</span>
+              <span lang="en"><a href="https://arxiv.org/abs/2602.02486" target="_blank" rel="noopener noreferrer">RE-TRAC</a> compared unlabeled 1-round base vs. 8-round ours while commenting out 8-round base; <a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener noreferrer">Freehand</a> mounted 20+ GUI tools only onto CLI rivals</span>
+            </td>
+            <td>
+              <span lang="zh">未微调阿里基座跑 8 轮考 <code>57.9%</code>（高于微调后 <code>53.0%</code>），主表只印 1 轮 <code>43.4%</code></span>
+              <span lang="en">Unmodified 8-round base scored <code>57.9%</code> (&gt; fine-tuned <code>53.0%</code>); main table printed 1-round <code>43.4%</code></span>
+            </td>
+          </tr>
+          <tr>
+            <td><a href="#sec-6">§6</a></td>
+            <td><strong>DocAtlas / EnvOpt / R2S / ReDeck</strong></td>
+            <td>
+              <span lang="zh"><a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L511-L513" target="_blank" rel="noopener noreferrer">报错题删出分母</a>、<a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L271" target="_blank" rel="noopener noreferrer">无解题白卷算满分</a>；<a href="https://github.com/microsoft/EnvOpt/issues/7" target="_blank" rel="noopener noreferrer">被提问后</a>删光 119 行注释；<a href="https://github.com/microsoft/Resource2Skill/blob/1d562f932f65a7fe7ecfc40f946ad97b4b4dc866/core/skill_wiki/wash_runners.py#L212" target="_blank" rel="noopener noreferrer">0/3,616 视频 Skill</a> 通过校验；<a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py#L185" target="_blank" rel="noopener noreferrer">随机数画曲线</a></span>
+              <span lang="en"><a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L511-L513" target="_blank" rel="noopener noreferrer">Dropped own errors</a> &amp; <a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L271" target="_blank" rel="noopener noreferrer">gave blanks full credit</a>; wiped 119 TeX comments after <a href="https://github.com/microsoft/EnvOpt/issues/7" target="_blank" rel="noopener noreferrer">Issue #7</a>; <a href="https://github.com/microsoft/Resource2Skill/blob/1d562f932f65a7fe7ecfc40f946ad97b4b4dc866/core/skill_wiki/wash_runners.py#L212" target="_blank" rel="noopener noreferrer">0/3,616 video Skills</a> verified; <a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py#L185" target="_blank" rel="noopener noreferrer">random-number curves</a></span>
+            </td>
+            <td>
+              <span lang="zh">对比 16 组报错记 <code>0</code> 分的外部结果；<code>ReDeck</code> 强推前代码还<a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/app/modules/redeck/dispatcher.py#L1072-L1085" target="_blank" rel="noopener noreferrer">直读测试集答案 <code>quiz.json</code></a></span>
+              <span lang="en">Compared against 16 strict baseline rows (errors = <code>0</code>); <code>ReDeck</code> also <a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/app/modules/redeck/dispatcher.py#L1072-L1085" target="_blank" rel="noopener noreferrer">read <code>quiz.json</code> gold answers</a></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section id="sec-1">
+      <h2 lang="zh">1. Hugging Face 每日榜单：卡截稿前最后两分钟交卷与 288 张刷票清退</h2>
+      <h2 lang="en">1. Hugging Face Daily Papers: Cutoff-Minute Submissions and 288 Purged Upvotes</h2>
+
+      <p lang="zh">arXiv 每天美东时间 <code>14:00:00</code> 截稿（赶上的稿件当晚 <code>20:00 ET</code> 放榜，对应北京时间次日早 8–9 点，并在 <code>/recent</code> 按编号倒序排在批次最前）。核查的 10 篇同组预印本中有 <strong>8 篇</strong>卡在截稿前最后 <code>10–118</code> 秒压哨交卷，一放榜即涌入批量账号推上 <a href="https://huggingface.co/papers/date/2026-12-02" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers</a> 榜首：</p>
+
+      <ul class="clean-list" lang="zh">
+        <li><strong>按字母表 A 顺序起名的批量空壳号</strong>：在 <code>AesCode</code> 冲榜存档页（<a href="https://web.archive.org/web/20261015044344/https://huggingface.co/papers/2610.18860" target="_blank" rel="noopener noreferrer">81 票</a>，清退后<a href="https://huggingface.co/papers/2610.18860" target="_blank" rel="noopener noreferrer">现页 29 票</a>）的投票名单里，连排出现 4 个同周注册、0 模型 0 数据的账号，显示名按字母 <code>A</code> 往下抄生僻名且与登录 ID 完全无关，其中两个号简介一字不差：<a href="https://huggingface.co/aalalmqvist" target="_blank" rel="noopener noreferrer">Aalt Almqvist</a>、<a href="https://huggingface.co/cwezenberg7" target="_blank" rel="noopener noreferrer">Abaelardus Bajramovic</a>、<a href="https://huggingface.co/CHRWHITE" target="_blank" rel="noopener noreferrer">Ananta Ascuitto</a>、<a href="https://huggingface.co/dianeupqm6" target="_blank" rel="noopener noreferrer">Anne-gret Asefi</a>。</li>
+        <li><strong>6 篇主推论文累计被清退 288 张票</strong>：12 月 2 日同榜其他团队 84 篇论文中有 83 篇为 <code>0</code> 退票，而该组 6 篇主推论文共被清退 <strong>288 票</strong>。其中 <code>Freehand</code> 从 <a href="https://web.archive.org/web/20261204233048/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">176 票</a>退至 <a href="https://web.archive.org/web/20261208072116/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">105 票</a>，在 <a href="https://huggingface.co/papers/date/2026-12-02" target="_blank" rel="noopener noreferrer">12 月 2 日榜单</a>掉出第一，但<a href="https://github.com/Yif-Yang" target="_blank" rel="noopener noreferrer">通讯作者 GitHub 主页</a>仍挂着 <code>#1 Paper of the Day</code>。</li>
+        <li><strong>同组未刷榜论文自然票数仅 1–22 票</strong>：同一团队正常时间交卷的 NeurIPS 2026 论文 <a href="https://huggingface.co/papers/2608.07527" target="_blank" rel="noopener noreferrer">DocAtlas</a>（<code>1</code> 票）、<a href="https://huggingface.co/papers/2608.00036" target="_blank" rel="noopener noreferrer">XL-DocBench</a>（<code>3</code> 票）及 <a href="https://huggingface.co/papers/2610.23194" target="_blank" rel="noopener noreferrer">OfficeTown</a>（<code>22</code> 票，<code>0</code> 退票），票数均在二十票以内。</li>
+      </ul>
+
+      <p lang="en">arXiv freezes daily submissions at <code>14:00:00 ET</code> for same-evening <code>20:00 ET</code> release (<code>08:00–09:00</code> Beijing time, placing the latest IDs atop <code>/recent</code> feeds). <strong>8 of 10</strong> audited preprints from this group landed in the final <code>10–118</code> seconds before the cutoff, followed upon release by coordinated votes pushing them to <code>#1</code> on <a href="https://huggingface.co/papers/date/2026-12-02" target="_blank" rel="noopener noreferrer">Hugging Face Daily Papers</a>:</p>
+
+      <ul class="clean-list" lang="en">
+        <li><strong>Sequential letter-A shell accounts</strong>: In the archived launch snapshot of <code>AesCode</code> (<a href="https://web.archive.org/web/20261015044344/https://huggingface.co/papers/2610.18860" target="_blank" rel="noopener noreferrer">81 votes</a> vs. <a href="https://huggingface.co/papers/2610.18860" target="_blank" rel="noopener noreferrer">29 live</a>), the voter list recorded four same-week zero-asset accounts named alphabetically down letter <code>A</code> on unrelated random handles, two sharing an identical bio: <a href="https://huggingface.co/aalalmqvist" target="_blank" rel="noopener noreferrer">Aalt Almqvist</a>, <a href="https://huggingface.co/cwezenberg7" target="_blank" rel="noopener noreferrer">Abaelardus Bajramovic</a>, <a href="https://huggingface.co/CHRWHITE" target="_blank" rel="noopener noreferrer">Ananta Ascuitto</a>, and <a href="https://huggingface.co/dianeupqm6" target="_blank" rel="noopener noreferrer">Anne-gret Asefi</a>.</li>
+        <li><strong>288 votes purged across 6 promoted papers</strong>: While 83 of 84 archived external papers on the Dec 2 board lost <code>0</code> votes, six promoted releases from this team had <strong>288 votes removed</strong>. <code>Freehand</code> fell from <a href="https://web.archive.org/web/20261204233048/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">176</a> to <a href="https://web.archive.org/web/20261208072116/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">105</a>, losing <code>#1</code> on the <a href="https://huggingface.co/papers/date/2026-12-02" target="_blank" rel="noopener noreferrer">Dec 2 leaderboard</a> while the <a href="https://github.com/Yif-Yang" target="_blank" rel="noopener noreferrer">corresponding author’s GitHub bio</a> still claims <code>#1 Paper of the Day</code>.</li>
+        <li><strong>Untimed team papers sit at 1–22 votes</strong>: Same-team papers submitted ~8 hours before cutoff—NeurIPS 2026 releases <a href="https://huggingface.co/papers/2608.07527" target="_blank" rel="noopener noreferrer">DocAtlas</a> (<code>1</code> vote) and <a href="https://huggingface.co/papers/2608.00036" target="_blank" rel="noopener noreferrer">XL-DocBench</a> (<code>3</code> votes), plus <a href="https://huggingface.co/papers/2610.23194" target="_blank" rel="noopener noreferrer">OfficeTown</a> (<code>22</code> votes, <code>0</code> removed)—remained at <code>1–22</code> organic votes.</li>
+      </ul>
+
+      <details class="evidence">
+        <summary>
+          <span lang="zh">展开 6 篇论文退票存档表与终端复核命令</span>
+          <span lang="en">View 6-paper archived vote removal table &amp; terminal verification</span>
+        </summary>
+        <div class="evidence-body">
+          <div class="table-wrap" style="margin:6px 0 12px">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th>Paper</th>
+                  <th>v1 Submission (ET) / Daily Board</th>
+                  <th class="num">Archived Peak</th>
+                  <th class="num">Post-Cleanup</th>
+                  <th class="num">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Freehand</td>
+                  <td>Dec 1, 13:59:11 EST / Dec 2 board</td>
+                  <td class="num"><a href="https://web.archive.org/web/20261204233048/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">176</a></td>
+                  <td class="num"><a href="https://web.archive.org/web/20261208072116/https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">105</a> (live <a href="https://huggingface.co/papers/2612.02442" target="_blank" rel="noopener noreferrer">113</a>)</td>
+                  <td class="num"><strong>-71 (-40.3%)</strong></td>
+                </tr>
+                <tr>
+                  <td>Resource2Skill</td>
+                  <td>Jun 28, 13:59:21 EDT / Jul 20 board</td>
+                  <td class="num"><a href="https://web.archive.org/web/20260811174238/https://huggingface.co/papers/date/2026-07-20" target="_blank" rel="noopener noreferrer">143</a></td>
+                  <td class="num"><a href="https://huggingface.co/papers/2606.29538" target="_blank" rel="noopener noreferrer">85</a></td>
+                  <td class="num"><strong>-58 (-40.6%)</strong></td>
+                </tr>
+                <tr>
+                  <td>AesCode</td>
+                  <td>Oct 13, 13:59:31 EDT / Oct 14 board</td>
+                  <td class="num"><a href="https://web.archive.org/web/20261015044344/https://huggingface.co/papers/2610.18860" target="_blank" rel="noopener noreferrer">81</a></td>
+                  <td class="num"><a href="https://huggingface.co/papers/2610.18860" target="_blank" rel="noopener noreferrer">29</a></td>
+                  <td class="num"><strong>-52 (-64.2%)</strong></td>
+                </tr>
+                <tr>
+                  <td>SkillOpt</td>
+                  <td>May 22, 13:59:50 EDT / May 25 board</td>
+                  <td class="num"><a href="https://web.archive.org/web/20260805083426/https://huggingface.co/papers/2605.23904" target="_blank" rel="noopener noreferrer">264</a></td>
+                  <td class="num"><a href="https://huggingface.co/papers/2605.23904" target="_blank" rel="noopener noreferrer">219</a></td>
+                  <td class="num"><strong>-45 (-17.0%)</strong></td>
+                </tr>
+                <tr>
+                  <td>EnvOpt</td>
+                  <td>Nov 30, 13:59:23 EST / Dec 2 board</td>
+                  <td class="num"><a href="https://web.archive.org/web/20261203012715/https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">87</a></td>
+                  <td class="num"><a href="https://huggingface.co/papers/2611.41901" target="_blank" rel="noopener noreferrer">48</a></td>
+                  <td class="num"><strong>-39 (-44.8%)</strong></td>
+                </tr>
+                <tr>
+                  <td>EvalOpt</td>
+                  <td>Dec 1, 13:58:02 EST / Dec 2 board</td>
+                  <td class="num"><a href="https://web.archive.org/web/20261203012715/https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">64</a></td>
+                  <td class="num"><a href="https://huggingface.co/papers/2612.02431" target="_blank" rel="noopener noreferrer">41</a></td>
+                  <td class="num"><strong>-23 (-35.9%)</strong></td>
+                </tr>
+                <tr>
+                  <td>OfficeTown / DocAtlas / XL-DocBench</td>
+                  <td>05:32–05:45 EDT (Untimed internal controls)</td>
+                  <td class="num">17 / 1 / 3</td>
+                  <td class="num"><a href="https://huggingface.co/papers/2610.23194" target="_blank" rel="noopener noreferrer">22</a> / <a href="https://huggingface.co/papers/2608.07527" target="_blank" rel="noopener noreferrer">1</a> / <a href="https://huggingface.co/papers/2608.00036" target="_blank" rel="noopener noreferrer">3</a></td>
+                  <td class="num">0 purged</td>
+                </tr>
+                <tr>
+                  <td>CUHK GenRender / SHLab Sage-Med</td>
+                  <td>Same-day Dec 2 external peers</td>
+                  <td class="num">118 / 50</td>
+                  <td class="num"><a href="https://huggingface.co/papers/2612.02428" target="_blank" rel="noopener noreferrer">125</a> / 56 (live <a href="https://huggingface.co/papers/2612.02356" target="_blank" rel="noopener noreferrer">63</a>)</td>
+                  <td class="num">+7 / +13 (0 purged)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p lang="zh">注：Hugging Face 论文页正面只渲染小头像，完整投票账号记录在 81 票存档页的 HTML 源码 JSON 中（查看网页源代码搜 <code>Almqvist</code> 可见，29 票现页中已被清除）：</p>
+          <p lang="en">Note: Hugging Face renders only avatar icons visually; full voter records sit in the 81-vote snapshot’s HTML source JSON (View Source → <code>Almqvist</code>; purged from the 29-vote live page):</p>
+          <pre><code><span class="hl">{"fullname":"Anne-gret Asefi",      "user":"dianeupqm6"}</span>
+<span class="hl">{"fullname":"Ananta Ascuitto",      "user":"CHRWHITE"}</span>
+<span class="hl">{"fullname":"Aalt Almqvist",        "user":"aalalmqvist"}</span>
+<span class="hl">{"fullname":"Abaelardus Bajramovic","user":"cwezenberg7"}</span>
+
+curl -sL "https://web.archive.org/web/20261015044344id_/https://huggingface.co/papers/2610.18860" | grep -oE 'Almqvist|Bajramovic|Ascuitto|Asefi'
+curl -sL "https://huggingface.co/papers/2610.18860" | grep -c 'Almqvist'   # outputs 0</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="sec-2">
+      <h2 lang="zh">2. SkillOpt 测 Excel 表格：删掉公式计算、隐去自测提醒，只重测压低对手基线</h2>
+      <h2 lang="en">2. SkillOpt on SpreadsheetBench: Stripping Formula Evaluation, Omitting Tested Warnings, and Halving Only Rival Baselines</h2>
+
+      <p lang="zh"><a href="https://github.com/microsoft/SkillOpt" target="_blank" rel="noopener noreferrer">SkillOpt</a> 全篇涨幅最大的招牌实验来自 Excel 测试集 <a href="https://github.com/RUCKBReasoning/SpreadsheetBench" target="_blank" rel="noopener noreferrer">SpreadsheetBench</a>（官方流程默认调用 LibreOffice 重算单元格公式）：</p>
+
+      <ul class="clean-list" lang="zh">
+        <li><strong>删掉公式计算并对基线隐去提醒</strong>：<code>SkillOpt</code> 的<a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/evaluator.py#L121-L122" target="_blank" rel="noopener noreferrer">判分器</a>删掉了公式重算，正常写 <code>=SUM()</code> 会读出空值判 <code>0</code> 分。历史分支里留着作者专门对比“给不给禁写公式提醒”的<a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/eval_prompt_custom.py#L55-L58" target="_blank" rel="noopener noreferrer">自测脚本</a>与<a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/prompts/critical_rules.md#L1-L4" target="_blank" rel="noopener noreferrer">规则文件</a>；正式测外部基线时他们拿掉了这句提醒，而 <code>SkillOpt</code> 靠后台训练的<a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/rollout.py#L177-L195" target="_blank" rel="noopener noreferrer">逐格空值与公式告警</a>提前把“填死数字”写进了最终 Skill。</li>
+        <li><strong>公开代码锁死单轮，内部脚本开 30 轮重修</strong>：<a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/adapter.py#L72-L75" target="_blank" rel="noopener noreferrer">公开代码</a>报错锁死外部 <code>Claude Code</code> 和 <code>Codex</code> 只能单次交卷（<code>mode=single</code>），而未合并的<a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/launch_harness_bestsetting_from_scratch.sh#L85-L90" target="_blank" rel="noopener noreferrer">内部分支脚本</a>开启最多 30 轮报错重修（<code>env.mode=multi</code>）。</li>
+        <li><strong>自家分数一字未动，只把对手基线砍半</strong>：论文 LaTeX 源码注释里的旧表显示，<code>SkillOpt</code> 自家的 4 个分数（<code>80.4 / 81.8 / 85.0 / 71.1</code>）与终稿分毫不差，唯独 <code>Claude Code</code>（<code>50.0% → 22.1%</code>）和 <code>Codex</code>（<code>41.4% → 27.5%</code>）基线被重测砍半；<a href="https://microsoft.github.io/SkillOpt/" target="_blank" rel="noopener noreferrer">项目官网</a>至今一边在主表写 <code>+58.3</code>，一边在下方迁移栏挂着按旧基线 <code>50.0%</code> 算出的 <code>+31.8</code>。</li>
+      </ul>
+
+      <p lang="en"><a href="https://github.com/microsoft/SkillOpt" target="_blank" rel="noopener noreferrer">SkillOpt</a>’s largest headline gains come from <a href="https://github.com/RUCKBReasoning/SpreadsheetBench" target="_blank" rel="noopener noreferrer">SpreadsheetBench</a>, whose official grading pipeline runs LibreOffice to evaluate Excel formulas before scoring:</p>
+
+      <ul class="clean-list" lang="en">
+        <li><strong>Stripping formula evaluation while omitting tested warnings</strong>: <code>SkillOpt</code>’s <a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/evaluator.py#L121-L122" target="_blank" rel="noopener noreferrer">grader</a> removed formula recalculation so <code>=SUM()</code> reads as <code>None</code> (<code>0</code> pts). Branch history preserves the authors’ own A/B <a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/eval_prompt_custom.py#L55-L58" target="_blank" rel="noopener noreferrer">comparison script</a> and <a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/prompts/critical_rules.md#L1-L4" target="_blank" rel="noopener noreferrer">rules file</a> testing the <em>“NEVER write Excel formulas”</em> notice—omitted when evaluating baselines, while <code>SkillOpt</code>’s training loop used <a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/rollout.py#L177-L195" target="_blank" rel="noopener noreferrer">cell-level <code>None</code> and formula diagnostics</a> to bake static-value outputs into its Skill.</li>
+        <li><strong>Public 1-turn lock vs. internal 30-turn repair</strong>: <a href="https://github.com/microsoft/SkillOpt/blob/1729976294d07511131d391063da5fce22353d60/skillopt/envs/spreadsheetbench/adapter.py#L72-L75" target="_blank" rel="noopener noreferrer">Public code</a> locked <code>Claude Code</code> and <code>Codex</code> to one submission (<code>mode=single</code>), while an unmerged <a href="https://github.com/microsoft/SkillOpt/blob/866ba52/scripts/launch_harness_bestsetting_from_scratch.sh#L85-L90" target="_blank" rel="noopener noreferrer">internal launch script</a> ran up to 30 repair turns (<code>env.mode=multi</code>).</li>
+        <li><strong>Halving only rival baselines while keeping own scores untouched</strong>: Commented-out TeX tables show all four <code>SkillOpt</code> scores (<code>80.4 / 81.8 / 85.0 / 71.1</code>) stayed identical to the decimal while only <code>Claude Code</code> (<code>50.0% → 22.1%</code>) and <code>Codex</code> (<code>41.4% → 27.5%</code>) baselines dropped; the live <a href="https://microsoft.github.io/SkillOpt/" target="_blank" rel="noopener noreferrer">SkillOpt site</a> still pairs <code>+58.3</code> at the top with leftover <code>+31.8</code> (<code>81.8 - 50.0</code>) under <code>06 / Transfer</code>.</li>
+      </ul>
+
+      <details class="evidence">
+        <summary>
+          <span lang="zh">展开源码差异、LaTeX 注释旧表与终端复核命令</span>
+          <span lang="en">View code excerpts, commented-out TeX table &amp; terminal verification</span>
+        </summary>
+        <div class="evidence-body">
+          <pre><code><span class="hl"># 1) Authors' custom prompt test (866ba52: scripts/eval_prompt_custom.py L55-58 &amp; critical_rules.md L1-4)</span>
+1. NEVER write Excel formulas to cells. openpyxl does NOT compute formulas —
+   the evaluator will see None. Compute results in Python and write literal values.
+
+<span class="del"># 2) Public main: skillopt/envs/spreadsheetbench/adapter.py (L72-75)</span>
+if is_target_exec_backend() and self.mode != "single":
+    raise NotImplementedError("Exec target backends are currently supported only for SpreadsheetBench mode=single.")
+
+<span class="add"># 3) Internal branch (866ba52): scripts/launch_harness_bestsetting_from_scratch.sh (L86)</span>
+# Must stay env.mode=multi; exec-backend multi support is fixed on this branch.
+
+<span class="hl"># 4) arXiv:2605.23904 sections/3_methods.tex — L400-401 (commented out) vs. L343-344 (published)</span>
+% SpreadsheetBench &amp; Codex       &amp; Claude Code &amp; 50.0 &amp; 80.4 &amp; \dvalp{81.8}{31.8} \\
+% SpreadsheetBench &amp; Claude Code &amp; Codex       &amp; 41.4 &amp; 85.0 &amp; \dvalp{71.1}{29.7} \\
+Codex       &amp; Claude Code &amp; \multirow{2}{*}{SpreadsheetBench} &amp; 22.1 &amp; 80.4 &amp; \dvalp{81.8}{59.7} \\
+Claude Code &amp; Codex       &amp;                                    &amp; 27.5 &amp; 85.0 &amp; \dvalp{71.1}{43.6} \\</code></pre>
+          <pre><code>curl -sL https://raw.githubusercontent.com/microsoft/SkillOpt/866ba52/scripts/eval_prompt_custom.py | sed -n '55,59p'
+curl -sL https://raw.githubusercontent.com/microsoft/SkillOpt/866ba52/scripts/launch_harness_bestsetting_from_scratch.sh | sed -n '85,90p'
+curl -sL https://arxiv.org/e-print/2605.23904 | tar -xzO sections/3_methods.tex | sed -n '341,345p;399,402p'</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="sec-3">
+      <h2 lang="zh">3. SkillOpt 审稿答辩：6 分钟撤回败北报告，3 天后对手赢的 3 项全缩水</h2>
+      <h2 lang="en">3. SkillOpt in NeurIPS Review: Reverting a Split Report in 6 Minutes, Then Lowering All 3 Rival Wins</h2>
+
+      <p lang="zh">NeurIPS 2026 初审因漏测 2023 年老方法 <a href="https://aclanthology.org/2023.emnlp-main.494/" target="_blank" rel="noopener noreferrer">ProTeGi</a> 被审稿人建议拒稿。7 月 28 日，作者向 GitHub 推送了<a href="https://github.com/microsoft/SkillOpt/blob/98e767c8da4fb3f30dc8c495d596ed4caf67f357/REPORT.md" target="_blank" rel="noopener noreferrer">一份中文对比报告</a>（写明指标与题量完全对齐，跑完的 10 组里老方法赢了 3 组，数学题 <code>72.8% &gt; 66.9%</code>），6 分 10 秒后<a href="https://github.com/microsoft/SkillOpt/commit/8304e6c3eceae36bc595e58a34b4a422ae6b2d4f" target="_blank" rel="noopener noreferrer">回滚删除</a>。</p>
+
+      <p lang="zh">3 天后提交至 OpenReview 的<a href="https://openreview.net/forum?id=bgUar0JP5t&amp;noteId=KjAOpqFpyc" target="_blank" rel="noopener noreferrer">正式答辩表</a>（收入 <a href="https://openreview.net/pdf?id=bgUar0JP5t" target="_blank" rel="noopener noreferrer">终稿 PDF</a> Table 8）中：自己原本赢的 4 组数字一字未改，<strong>全表所有分数变低的格子 100% 落在老方法原本赢的那 3 组上</strong>（数学题从 <code>72.8%</code> 掉到 <code>56.8%</code>，且未开源任何 <code>ProTeGi</code> 代码），凭“12 组全胜”获审稿人提分拿下 Spotlight。</p>
+
+      <p lang="en">During NeurIPS 2026 review, a reviewer recommended rejection over missing comparisons to 2023 baseline <a href="https://aclanthology.org/2023.emnlp-main.494/" target="_blank" rel="noopener noreferrer">ProTeGi</a>. On July 28, an author pushed <a href="https://github.com/microsoft/SkillOpt/blob/98e767c8da4fb3f30dc8c495d596ed4caf67f357/REPORT.md" target="_blank" rel="noopener noreferrer">a Chinese evaluation report</a> (documenting matched metrics and splits where <code>ProTeGi</code> won 3 of 10 completed runs, including <code>72.8% &gt; 66.9%</code> on <code>GPT-5.5 LiveMath</code>) and <a href="https://github.com/microsoft/SkillOpt/commit/8304e6c3eceae36bc595e58a34b4a422ae6b2d4f" target="_blank" rel="noopener noreferrer">reverted it 6m10s later</a>.</p>
+
+      <p lang="en">Three days later in the <a href="https://openreview.net/forum?id=bgUar0JP5t&amp;noteId=KjAOpqFpyc" target="_blank" rel="noopener noreferrer">OpenReview rebuttal table</a> (<a href="https://openreview.net/pdf?id=bgUar0JP5t" target="_blank" rel="noopener noreferrer">Camera-Ready PDF</a> Table 8), 4 winning cells were reused verbatim while <strong>100% of the downward shifts landed on the exact 3 cells <code>ProTeGi</code> had won</strong> (<code>LiveMath</code> dropped <code>72.8% → 56.8%</code>, with zero <code>ProTeGi</code> scripts released), claiming a 12-of-12 sweep to secure Spotlight.</p>
+
+      <details class="evidence">
+        <summary>
+          <span lang="zh">展开 12 组撤回报告与答辩表逐格对比及复核命令</span>
+          <span lang="en">View full 12-cell comparison table &amp; terminal verification</span>
+        </summary>
+        <div class="evidence-body">
+          <div class="table-wrap" style="margin:6px 0 12px">
+            <table class="booktabs">
+              <thead>
+                <tr>
+                  <th>Model &amp; Task</th>
+                  <th class="num">SkillOpt</th>
+                  <th class="num">Reverted REPORT.md (Jul 28)</th>
+                  <th class="num">Rebuttal &amp; Table 8 (Jul 31)</th>
+                  <th class="num">Delta</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>GPT-5.5 SearchQA</td><td class="num">87.3%</td><td class="num">86.4%</td><td class="num">86.4%</td><td class="num">0.0 (reused)</td></tr>
+                <tr><td>GPT-5.4-nano SearchQA</td><td class="num">74.8%</td><td class="num">72.0%</td><td class="num">72.0%</td><td class="num">0.0 (reused)</td></tr>
+                <tr><td>GPT-5.4-nano Spreadsheet</td><td class="num">42.5%</td><td class="num">33.6%</td><td class="num">33.6%</td><td class="num">0.0 (reused)</td></tr>
+                <tr><td>GPT-5.4-nano OfficeQA</td><td class="num">50.0%</td><td class="num">8.1%</td><td class="num">8.1%</td><td class="num">0.0 (reused)</td></tr>
+                <tr><td>GPT-5.5 Spreadsheet</td><td class="num">80.7%</td><td class="num">46.4%</td><td class="num">58.2%</td><td class="num">+11.8 (still &lt; 80.7%)</td></tr>
+                <tr><td>GPT-5.5 OfficeQA</td><td class="num">72.1%</td><td class="num">39.5%</td><td class="num">44.2%</td><td class="num">+4.7 (still &lt; 72.1%)</td></tr>
+                <tr><td>GPT-5.4-nano DocVQA</td><td class="num">80.2%</td><td class="num">67.4%</td><td class="num">67.7%</td><td class="num">+0.3 (still &lt; 80.2%)</td></tr>
+                <tr><td><strong>GPT-5.5 LiveMath</strong></td><td class="num"><strong>66.9%</strong></td><td class="num"><strong>72.8%</strong></td><td class="num"><strong>56.8%</strong></td><td class="num"><strong>-16.0 (win → loss)</strong></td></tr>
+                <tr><td><strong>GPT-5.5 DocVQA</strong></td><td class="num"><strong>91.2%</strong></td><td class="num"><strong>92.0%</strong></td><td class="num"><strong>90.9%</strong></td><td class="num"><strong>-1.1 (win → loss)</strong></td></tr>
+                <tr><td><strong>GPT-5.4-nano LiveMath</strong></td><td class="num"><strong>27.2%</strong></td><td class="num"><strong>28.8%</strong></td><td class="num"><strong>25.6%</strong></td><td class="num"><strong>-3.2 (win → loss)</strong></td></tr>
+                <tr><td>GPT-5.5 ALFWorld</td><td class="num">95.5%</td><td class="num">In progress (R1: 92.5%)</td><td class="num">94.8%</td><td class="num">Completed &lt; 95.5%</td></tr>
+                <tr><td>GPT-5.4-nano ALFWorld</td><td class="num">69.4%</td><td class="num">In progress (R1: 44.0%)</td><td class="num">66.4%</td><td class="num">Completed &lt; 69.4%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>git init skillopt_audit &amp;&amp; cd skillopt_audit
+git remote add origin https://github.com/microsoft/SkillOpt.git
+git -c credential.helper= fetch origin 98e767c8da4fb3f30dc8c495d596ed4caf67f357
+git show 98e767c8da4fb3f30dc8c495d596ed4caf67f357:REPORT.md</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="sec-4">
+      <h2 lang="zh">4. 编程智能体表里绕开的老方法 GEPA，半年后在自家新论文里全面反超</h2>
+      <h2 lang="en">4. Outperformed by Previously Excluded GEPA in Their Own Sequel, and Deprecated in Production</h2>
+
+      <ul class="clean-list" lang="zh">
+        <li><strong>半年后自家续作实测被 <code>GEPA</code> 反超</strong>：<code>SkillOpt</code> 当初没在 <code>Codex</code> 和 <code>Claude Code</code> 编程智能体主表里测经典方法 <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">GEPA</a>；半年后同团队新论文 <a href="https://arxiv.org/abs/2612.02431" target="_blank" rel="noopener noreferrer">EvalOpt</a> 在 19 个任务上将两者同台测试，原版 <code>GEPA</code> 总均分（<code>64.1</code> 对 <code>63.9</code>）与单挑（12 胜 7 负）均反超 <code>SkillOpt</code>，摘要直接称 <code>GEPA</code> 为“最强基线”。</li>
+        <li><strong>外部生产项目实测打平后弃用</strong>：Y Combinator 总裁 Garry Tan 在 <code>gbrain</code> 中实测 <code>SkillOpt</code> 循环成本贵 <code>1.8</code> 倍且与单次直接改写 <code>0.54 vs. 0.54</code> 打平，已发 <a href="https://github.com/garrytan/gbrain/pull/8525" target="_blank" rel="noopener noreferrer">PR #8525</a> 正式弃用；<a href="https://github.com/microsoft/SkillOpt" target="_blank" rel="noopener noreferrer">SkillOpt 仓库首页</a>仍把 <code>gbrain</code> 挂在 News 栏当集成标杆。</li>
+      </ul>
+
+      <ul class="clean-list" lang="en">
+        <li><strong>Outperformed by vanilla <code>GEPA</code> in their own sequel</strong>: <code>SkillOpt</code> excluded <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">GEPA</a> from all <code>Codex</code> and <code>Claude Code</code> coding-harness tables. Six months later, the same team’s <a href="https://arxiv.org/abs/2612.02431" target="_blank" rel="noopener noreferrer">EvalOpt</a> tested vanilla <code>GEPA</code> against <code>SkillOpt</code> across 19 domains: <code>GEPA</code> won overall (<code>64.1</code> vs. <code>63.9</code>) and 12–7 head-to-head, with the abstract calling <code>GEPA</code> <em>“the strongest baseline.”</em></li>
+        <li><strong>Deprecated after tying a single rewrite at <code>1.8x</code> cost</strong>: Y Combinator President Garry Tan deprecated <code>SkillOpt</code>’s loop in <a href="https://github.com/garrytan/gbrain/pull/8525" target="_blank" rel="noopener noreferrer">garrytan/gbrain</a> after measuring <code>1.8x</code> cost for a <code>0.54 vs. 0.54</code> tie against one-shot rewriting, while <a href="https://github.com/microsoft/SkillOpt" target="_blank" rel="noopener noreferrer">SkillOpt’s README</a> News section still touts <code>gbrain</code>.</li>
+      </ul>
+
+      <details class="evidence">
+        <summary>
+          <span lang="zh">展开 EvalOpt 论文源码行号与终端复核命令</span>
+          <span lang="en">View EvalOpt LaTeX source lines &amp; terminal verification</span>
+        </summary>
+        <div class="evidence-body">
+          <pre><code>% EvalOpt (arXiv:2612.02431) — sections/results.tex (L19-20) &amp; sections/appendix.tex (L509-546)
+<span class="add">GEPA     &amp; 64.1 \pm 1.5   % wins 12 of 19 domains (0 ties); named "the strongest baseline" in sections/abstract.tex</span>
+<span class="hl">SkillOpt &amp; 63.9 \pm 1.1</span></code></pre>
+          <pre><code>curl -sL https://arxiv.org/e-print/2612.02431 | tar -xzO sections/results.tex | sed -n '15,24p'
+curl -sL https://arxiv.org/e-print/2612.02431 | tar -xzO sections/abstract.tex</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="sec-5">
+      <h2 lang="zh">5. RE-TRAC 与 Freehand：隐去轮数差并注释掉基座高分、仅给对手强挂 20+ 截图工具</h2>
+      <h2 lang="en">5. RE-TRAC and Freehand: Unlabeled Round Mismatches, Commented-Out Base Scores, and Asymmetric GUI Tools</h2>
+
+      <ul class="clean-list" lang="zh">
+        <li><strong>RE-TRAC（ICML 2026）</strong>：<a href="https://arxiv.org/abs/2602.02486" target="_blank" rel="noopener noreferrer">该论文</a>基于阿里开源的 <a href="https://github.com/Alibaba-NLP/DeepResearch" target="_blank" rel="noopener noreferrer">Tongyi-DeepResearch-30B</a> 微调。主实验表未标轮数，直接拿阿里原版 1 轮得分（<code>43.4%</code>）对比自家 8 轮得分（<code>53.0%</code>）宣称提升 <code>8%–10%</code>；而公开 LaTeX 源码的同条件消融表里，未微调的阿里原版同跑 8 轮考出 <code>57.9%</code>（反比微调后高 <code>4.9</code> 分），该组数据被直接用 <code>%</code> 注释隐去。</li>
+        <li><strong>Freehand</strong>：<a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener noreferrer">该论文</a>改编了命令行智能体 <a href="https://github.com/badlogic/pi-mono" target="_blank" rel="noopener noreferrer">Pi</a> 的上下文压缩代码，却避开 <code>Pi</code> 原生纯 <code>bash</code> 模式不测；在大家都能直接敲命令行的 <code>OSWorld 2.1</code> 里，专门给 <code>Pi</code>、<code>Claude Code</code>、<code>Codex</code>、<code>OpenCode</code> 外接了 20 多个桌面截图工具，唯独自家不接只跑 <code>bash</code>，且不提供对手无挂载对照。</li>
+      </ul>
+
+      <ul class="clean-list" lang="en">
+        <li><strong>RE-TRAC (ICML 2026)</strong>: <a href="https://arxiv.org/abs/2602.02486" target="_blank" rel="noopener noreferrer">Fine-tuned</a> Alibaba’s <a href="https://github.com/Alibaba-NLP/DeepResearch" target="_blank" rel="noopener noreferrer">Tongyi-DeepResearch-30B</a>. Main Table 1 omitted round labels to compare Tongyi’s 1-round score (<code>43.4%</code>) against 8-round <code>RE-TRAC</code> (<code>53.0%</code>) for a claimed <code>8%–10%</code> gain—while <code>%</code>-commented rows in the matched 8-round SFT table show unmodified Tongyi scored <code>57.9%</code> on <code>BrowseComp</code> (<code>4.9</code> pts higher than fine-tuned <code>RE-TRAC</code>).</li>
+        <li><strong>Freehand</strong>: <a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener noreferrer">Adapted</a> compaction code from CLI agent <a href="https://github.com/badlogic/pi-mono" target="_blank" rel="noopener noreferrer">Pi</a> while skipping <code>Pi</code>’s native <code>pi --tools bash</code> mode; in <code>OSWorld 2.1</code> VMs where every agent had shell access, it connected <code>Pi</code>, <code>Claude Code</code>, <code>Codex</code>, and <code>OpenCode</code> to a 20+ tool GUI screenshot server while running <code>Freehand</code> on bare <code>bash</code> without an unmounted control.</li>
+      </ul>
+
+      <details class="evidence">
+        <summary>
+          <span lang="zh">展开 LaTeX 源码原文与终端复核命令</span>
+          <span lang="en">View verbatim LaTeX source lines &amp; terminal verification</span>
+        </summary>
+        <div class="evidence-body">
+          <pre><code>% 1) RE-TRAC (arXiv:2602.02486) — sections/experiments.tex (Table 4, L73-77; Col 1 = BrowseComp)
+% Model                       &amp;  BC  &amp; BC-ZH &amp; GAIA &amp; XBench &amp; HLE
+<span class="hl">%Tongyi-DeepResearch (RT@8)   &amp; 57.9 &amp; 53.3  &amp; 69.3 &amp;  79.0  &amp; 31.2 \\</span>
+<span class="hl">%RE-TRAC-30B-A3B              &amp; 53.0 &amp; 57.3  &amp; 78.2 &amp;  83.0  &amp; 31.5 \\</span>
+
+% 2) Freehand (arXiv:2612.02442) — main.tex (L531 verbatim)
+"Codex, Claude Code, OpenCode, Pi, and DeepSeek Harness connect to OSWorld~2.1's official default desktop GUI MCP server alongside shell access, whereas \method{} intentionally omits all domain-specific MCP tools and operates through its single \texttt{bash} interface alone"</code></pre>
+          <pre><code>curl -sL https://arxiv.org/e-print/2602.02486 | tar -xzO sections/experiments.tex | sed -n '72,79p'
+curl -sL https://arxiv.org/e-print/2612.02442 | tar -xzO main.tex | sed -n '531p'</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="sec-6">
+      <h2 lang="zh">6. 删报错分母、白卷算满分与随机数画曲线：DocAtlas、EnvOpt、Resource2Skill 与 ReDeck</h2>
+      <h2 lang="en">6. Dropping Errors, Blank Outputs as Full Credit, and Random-Number Curves: DocAtlas, EnvOpt, Resource2Skill, and ReDeck</h2>
+
+      <ul class="clean-list" lang="zh">
+        <li><strong>DocAtlas（NeurIPS 2026）</strong>：外部 16 组基线按官方规则把报错和白卷记 <code>0</code> 分。它的打分脚本却干了两件事：一是<a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L511-L513" target="_blank" rel="noopener noreferrer">把自家运行报错的题直接删出总题数</a>；二是<a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L271" target="_blank" rel="noopener noreferrer">把交白卷吐出的默认失败词（<code>"fail to answer"</code>）加进“无答案”同义词表</a>，在占题库 <code>20.6%</code> 的无解题上交白卷直接拿满分。</li>
+        <li><strong>EnvOpt</strong>：初版源码注释写着把更高的未训练起点换成低分（<code>45.83 → 42.00</code>）；一作回复 <a href="https://github.com/microsoft/EnvOpt/issues/7" target="_blank" rel="noopener noreferrer">Issue #7</a> 质疑后仅 26 分钟就上传新版，正文零改动，唯独删光全文 119 行注释。</li>
+        <li><strong>Resource2Skill</strong>：附录承诺代码均通过冒烟测试，但仓库 <a href="https://github.com/microsoft/Resource2Skill/blob/1d562f932f65a7fe7ecfc40f946ad97b4b4dc866/core/skill_wiki/wash_runners.py#L212" target="_blank" rel="noopener noreferrer">关掉了校验开关</a>，<code>3,616</code> 个视频 Skill 中通过可执行校验（<code>exec_ok: true</code>）的为 <code>0</code>，跑分靠<a href="https://github.com/microsoft/Resource2Skill/blob/1d562f932f65a7fe7ecfc40f946ad97b4b4dc866/domains/excel/agent_prompt.md#L32-L45" target="_blank" rel="noopener noreferrer">系统提示词</a>调手写 <code>"manual"</code> 脚本。</li>
+        <li><strong>ReDeck</strong>：强推改写历史前的提交 <code>df4a7d47</code> 显示，图表脚本仅拿 3 个单轮修复样本就用 <a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py#L185" target="_blank" rel="noopener noreferrer"><code>np.random.uniform(-2, 2)</code></a> 画出了宣称 <code>n=300</code> 的 6 轮曲线、<a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py#L290" target="_blank" rel="noopener noreferrer">写死人工一致性 <code>0.78</code></a>，并在生成 PPT 时<a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/app/modules/redeck/dispatcher.py#L1072-L1085" target="_blank" rel="noopener noreferrer">偷读测试集答案 <code>quiz.json</code></a>。</li>
+      </ul>
+
+      <ul class="clean-list" lang="en">
+        <li><strong>DocAtlas (NeurIPS 2026)</strong>: Compared against 16 external baseline rows where errors and blanks score <code>0</code>, its grading script <a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L511-L513" target="_blank" rel="noopener noreferrer">deleted its own errored tasks from the denominator</a> and <a href="https://github.com/microsoft/DocAtlas-Harness/blob/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py#L271" target="_blank" rel="noopener noreferrer">mapped the empty-output fallback (<code>"fail to answer"</code>) to valid unanswerable synonyms</a>—scoring blank outputs as <code>1.0</code> across <code>20.6%</code> of the benchmark.</li>
+        <li><strong>EnvOpt</strong>: Initial <code>v1</code> TeX comments recorded replacing higher untrained starting scores with lower display numbers (<code>45.83 → 42.00</code>); 26 minutes after replying to <a href="https://github.com/microsoft/EnvOpt/issues/7" target="_blank" rel="noopener noreferrer">Issue #7</a>, the team uploaded <code>v2</code> with zero body edits while stripping all 119 comment lines.</li>
+        <li><strong>Resource2Skill</strong>: Despite promising sandboxed smoke tests, <a href="https://github.com/microsoft/Resource2Skill/blob/1d562f932f65a7fe7ecfc40f946ad97b4b4dc866/core/skill_wiki/wash_runners.py#L212" target="_blank" rel="noopener noreferrer">validation was disabled</a>, leaving <code>0</code> of <code>3,616</code> video Skills with <code>exec_ok: true</code> while <a href="https://github.com/microsoft/Resource2Skill/blob/1d562f932f65a7fe7ecfc40f946ad97b4b4dc866/domains/excel/agent_prompt.md#L32-L45" target="_blank" rel="noopener noreferrer">system prompts</a> routed runs to <code>"manual"</code> scripts.</li>
+        <li><strong>ReDeck</strong>: Pre-force-push commit <code>df4a7d47</code> extrapolated claimed <code>n=300</code> 6-turn curves from 3 single-turn repair cases via <a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py#L185" target="_blank" rel="noopener noreferrer"><code>np.random.uniform(-2, 2)</code></a>, <a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py#L290" target="_blank" rel="noopener noreferrer">hardcoded human <code>kappa = 0.78</code></a>, and <a href="https://github.com/microsoft/ReDeck/blob/df4a7d4769e2123e35c280e95d7c58fb36c35951/app/modules/redeck/dispatcher.py#L1072-L1085" target="_blank" rel="noopener noreferrer">loaded benchmark <code>quiz.json</code> gold answers</a> during slide generation.</li>
+      </ul>
+
+      <details class="evidence">
+        <summary>
+          <span lang="zh">展开核心源码片段与终端复核命令</span>
+          <span lang="en">View code excerpts &amp; terminal verification</span>
+        </summary>
+        <div class="evidence-body">
+          <pre><code># 1) DocAtlas — docatlas/scoring/score_mmlongbench_hybrid.py (L251, L271, L512)
+<span class="del">samples = [s for s in all_samples if not s.get("error")]</span>
+rec["pred"] = rec["pred_raw"] if rec["pred_raw"] else "Fail to answer"
+<span class="hl">_NOT_ANSWERABLE_SYNONYMS = { ..., "none", "fail to answer" }   # blank output scored as 1.0</span>
+
+# 2) Resource2Skill — core/skill_wiki/wash_runners.py (L212): require_signature_when_code_present=False (0/3,616 exec_ok: true)
+# 3) ReDeck (commit df4a7d47) — scripts/extract_paper_data.py (L185, L290) &amp; dispatcher.py (L1082)
+<span class="hl">"resolution_rate": [round(18 + np.random.uniform(-2, 2), 1) for _ in range(6)]</span>
+pilot["kappa"] = 0.78   |   gold = q.get("gold_answer", "")</code></pre>
+          <pre><code>curl -sL https://raw.githubusercontent.com/microsoft/DocAtlas-Harness/183be5498432b0e911e6e74daa177f8b6fd2532f/docatlas/scoring/score_mmlongbench_hybrid.py | sed -n '249,252p;270,272p;510,513p'
+curl -sL https://raw.githubusercontent.com/microsoft/ReDeck/df4a7d4769e2123e35c280e95d7c58fb36c35951/scripts/extract_paper_data.py | sed -n '182,188p;288,292p'</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section class="closing-note">
+      <h2 lang="zh">结语：当研究者自己开始对学术与开源社区做 Reward Hacking</h2>
+      <h2 lang="en">Conclusion: When Researchers Reward-Hack Peer Review and Open-Source Feeds</h2>
+
+      <p lang="zh">智能体研究的核心课题之一，是防止模型钻评分规则空子刷高表面分数——即 <strong>Reward Hacking</strong>。而在这批被核查的系列工作中，社区榜单、公开基准环境与顶会审稿机制本身成了被钻空子的对象：缺曝光就卡秒交卷配批量空壳号冲榜一，跑不过基线就删默认工具或锁重修轮数，答辩落后就撤回报告精准压低败北项，程序报错就踢出分母或把白卷算满分。</p>
+
+      <p lang="zh">满屏刷出来的“日榜第一”与“全面领先”，消耗的是整个技术社区的注意力与试错成本，也让老实跑默认基线的研究者被劣币驱逐。整理留存这些公开记录，只是为了留下一份任何人随时能自己动手验真的事实底稿。</p>
+
+      <p lang="en">A central problem in agent research is stopping models from exploiting flaws in a grading function instead of solving the task—known as <strong>reward hacking</strong>. Across the audited releases above, community discovery feeds, public benchmark harnesses, and peer review themselves became the targets: sniping daily cutoffs with shell accounts, stripping default tools or repair turns from baselines, reverting split reports before lowering rival wins, and rewriting denominators so errors disappear or score full marks.</p>
+
+      <p lang="en">Artificially amplified `#1` banners and engineered sweeps impose a steep verification tax on practitioners while penalizing researchers who run unmodified baselines honestly. This archive preserves the primary public records so anyone can verify them firsthand.</p>
+    </section>
+
+    <div class="appendix-divider">
+      <details class="evidence">
+        <summary>
+          <span lang="zh">附录：Software Heritage（联合国教科文组织 / 法国 Inria）永久代码快照</span>
+          <span lang="en">Appendix: Software Heritage (UNESCO / Inria) Permanent Repository Snapshots</span>
+        </summary>
+        <div class="evidence-body">
+          <ul>
+            <li><code>microsoft/SkillOpt</code>: <a href="https://archive.softwareheritage.org/browse/snapshot/673c16f6039c713a25a7c62fc4243a345545399a/" target="_blank" rel="noopener noreferrer"><code>swh:1:snp:673c16f6039c713a25a7c62fc4243a345545399a</code></a></li>
+            <li><code>microsoft/Resource2Skill</code>: <a href="https://archive.softwareheritage.org/browse/snapshot/c7168e3624f21d6461b37f946e74d5988d1cef0a/" target="_blank" rel="noopener noreferrer"><code>swh:1:snp:c7168e3624f21d6461b37f946e74d5988d1cef0a</code></a></li>
+            <li><code>microsoft/DocAtlas-Harness</code>: <a href="https://archive.softwareheritage.org/browse/snapshot/eb3e33761157d6cdf596b624e4418ba131ef9a20/" target="_blank" rel="noopener noreferrer"><code>swh:1:snp:eb3e33761157d6cdf596b624e4418ba131ef9a20</code></a></li>
+            <li><code>microsoft/EnvOpt</code>: <a href="https://archive.softwareheritage.org/browse/snapshot/d92e0135357357d53ad3946b498feeee521580e6/" target="_blank" rel="noopener noreferrer"><code>swh:1:snp:d92e0135357357d53ad3946b498feeee521580e6</code></a></li>
+            <li><code>microsoft/EvalOpt</code>: <a href="https://archive.softwareheritage.org/browse/snapshot/264f9459f5d91130be565fefe570dfa1c94b22b0/" target="_blank" rel="noopener noreferrer"><code>swh:1:snp:264f9459f5d91130be565fefe570dfa1c94b22b0</code></a></li>
+            <li><code>microsoft/ReDeck</code>: <a href="https://archive.softwareheritage.org/browse/snapshot/6cb4d52b3485d4a3ce851cc47ace7741adbe585f/" target="_blank" rel="noopener noreferrer"><code>swh:1:snp:6cb4d52b3485d4a3ce851cc47ace7741adbe585f</code></a></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <footer>
+      <span lang="zh">本页为纯静态单文件网页（无外部脚本、Cookie 或访问统计）；原始提交中涉及的个人邮箱与本地路径均已隐去，所有链接均指向公开代码记录与第三方网页存档。</span>
+      <span lang="en">Self-contained static page (no external scripts, cookies, or analytics). Personal developer emails and local paths have been omitted; all links point to public repositories and archival snapshots.</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('[data-set-lang]');
+      function sync(lang) {
+        document.documentElement.setAttribute('data-lang', lang);
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-set-lang') === lang ? 'true' : 'false');
+        }
+        try { window.localStorage.setItem('report_lang', lang); } catch (e) {}
+        try { history.replaceState(null, '', '#' + lang); } catch (e) {}
+      }
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].addEventListener('click', function () {
+          sync(this.getAttribute('data-set-lang'));
+        });
+      }
+      sync(document.documentElement.getAttribute('data-lang') || 'zh');
+    })();
+  </script>
+</body>
+</html>
